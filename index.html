@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月度生产计划达成看板 - 交互版</title>
+<script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f5f6fa; }
+  .header { background: #1a237e; color: #fff; padding: 20px 32px; }
+  .header h1 { font-size: 20px; font-weight: 600; }
+  .header p { font-size: 12px; opacity: .7; margin-top: 4px; }
+  .cards { display: flex; gap: 16px; padding: 20px 32px 0; flex-wrap: wrap; }
+  .card { flex: 1; min-width: 180px; background: #fff; border-radius: 8px;
+          padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card .label { font-size: 12px; color: #888; }
+  .card .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+  .card .delta { font-size: 12px; margin-top: 4px; }
+  .up { color: #d32f2f; } .down { color: #2e7d32; }
+  #chart { width: 100%; height: 520px; background: #fff; border-radius: 8px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 20px 32px;
+           width: calc(100% - 64px); }
+  .footer { text-align: center; color: #aaa; font-size: 12px; padding: 12px 0 24px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 某工厂 2026 年月度生产计划达成看板</h1>
+  <p>ECharts 交互版 · 悬停查看数据 · 点击图例筛选 · 底部滑块缩放区间</p>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<div id="chart"></div>
+
+<div class="footer">数据为演示样例 · github.com/neilczn/github-test</div>
+
+<script>
+const months = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const plan   = [1200,1100,1250,1300,1280,1350,1400,1380,1420,1450,1400,1500];
+const actual = [1150,1205,1180,1345,1310,1420,1360,1445,1470,1490,null,null];
+
+// ---- KPI 卡片 ----
+const valid = actual.filter(v => v !== null);
+const totalPlan = plan.slice(0, valid.length).reduce((a,b)=>a+b,0);
+const totalActual = valid.reduce((a,b)=>a+b,0);
+const rate = (totalActual/totalPlan*100).toFixed(1);
+const best = Math.max(...valid), bestMonth = months[valid.indexOf(best)];
+document.getElementById("cards").innerHTML = [
+  {label:"累计计划产量（1-10月）", value: totalPlan.toLocaleString()+" 件", delta:""},
+  {label:"累计实际产量", value: totalActual.toLocaleString()+" 件",
+   delta:`<span class="${totalActual>=totalPlan?'up':'down'}">${totalActual>=totalPlan?'▲':'▼'} ${rate}% 达成</span>`},
+  {label:"整体达成率", value: rate+"%",
+   delta:`<span class="${rate>=100?'up':'down'}">${rate>=100?'高于':'低于'} 100% 基准</span>`},
+  {label:"单月最高产量", value: best.toLocaleString()+" 件", delta:`出现在 ${bestMonth}`}
+].map(c=>`<div class="card"><div class="label">${c.label}</div><div class="value">${c.value}</div><div class="delta">${c.delta}</div></div>`).join("");
+
+// ---- 主图 ----
+const chart = echarts.init(document.getElementById("chart"));
+chart.setOption({
+  tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+  legend: { data: ["计划产量","实际产量","达成率"], top: 8 },
+  grid: { left: 60, right: 70, top: 60, bottom: 80 },
+  dataZoom: [{ type: "slider", height: 24, bottom: 16 },
+             { type: "inside" }],
+  xAxis: { type: "category", data: months },
+  yAxis: [
+    { type: "value", name: "产量（件）" },
+    { type: "value", name: "达成率（%）", max: 130, position: "right",
+      axisLine: { show: true }, splitLine: { show: false } }
+  ],
+  series: [
+    { name: "计划产量", type: "bar", data: plan, itemStyle: { color: "#B0BEC5" } },
+    { name: "实际产量", type: "bar", data: actual, itemStyle: { color: "#D32F2F" } },
+    { name: "达成率", type: "line", yAxisIndex: 1, data:
+        actual.map((a,i)=> a===null ? null : +(a/plan[i]*100).toFixed(1)),
+      itemStyle: { color: "#1976D2" }, lineStyle: { width: 2 },
+      markLine: { silent: true, symbol: "none",
+        data: [{ yAxis: 100, lineStyle: { color: "#9E9E9E", type: "dotted" },
+                 label: { formatter: "基准 100%" } }] } }
+  ]
+});
+window.addEventListener("resize", () => chart.resize());
+</script>
+</body>
+</html>
