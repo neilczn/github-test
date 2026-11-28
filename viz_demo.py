@@ -15,8 +15,8 @@ plt.rcParams["axes.unicode_minus"] = False
 months = ["1月", "2月", "3月", "4月", "5月", "6月",
           "7月", "8月", "9月", "10月", "11月", "12月"]
 plan = [1200, 1100, 1250, 1300, 1280, 1350, 1400, 1380, 1420, 1450, 1400, 1500]
-actual = [1150, 1205, 1180, 1345, 1310, 1420, 1360, 1445, 1470, 1490, 0, 0]  # 11-12月未发生
-reach_rate = [a / p * 100 if p and a else None
+actual = [1150, 1205, 1180, 1345, 1310, 1420, 1360, 1445, 1470, 1490, 1430, 1560]
+reach_rate = [a / p * 100
               for a, p in zip(actual, plan)]
 
 fig, ax1 = plt.subplots(figsize=(12, 6), dpi=120)
@@ -26,7 +26,7 @@ w = 0.38
 ax1.bar([i - w / 2 for i in x], plan, width=w,
         label="计划产量", color="#B0BEC5", edgecolor="none")
 ax1.bar([i + w / 2 for i in x], actual, width=w,
-        label="实际产量", color="#D32F2F", edgecolor="none")  # 涨=红，符合国内习惯
+        label="实际产量", color="#D32F2F", edgecolor="none")
 ax1.set_ylabel("产量（件）")
 ax1.set_xticks(list(x))
 ax1.set_xticklabels(months)
